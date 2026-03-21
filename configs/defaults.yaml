@@ -1,0 +1,57 @@
+# defaults.yaml — base configuration merged under all test configs.
+# All keys here can be overridden in per-test YAML files.
+
+name: unnamed_test
+
+mapdl:
+  port: 50052
+  start_instance: true       # true = PyMAPDL launches MAPDL automatically
+  custom_bin: "D:\\ANSYS Inc\\v252\\ansys\\bin\\winx64\\ansys252.exe"  # verified path
+  usermat_dll: null          # path to USERMAT DLL; sets ANSYS_EM_USER env var
+  working_dir: null          # MAPDL working directory (null = system temp)
+  timeout: 60                # seconds to wait for MAPDL to start
+  show_gui: false            # true = show MAPDL GUI window; false = headless (no flicker)
+
+mesh:
+  element_type: PLANE182     # PLANE182 (2-D) | SOLID185 (3-D, future)
+  keyopt_3: 0                # 0=plane stress | 1=plane strain | 2=axisymmetric
+  nx: 1                      # number of elements along X
+  ny: 1                      # number of elements along Y
+  Lx: 1.0                    # physical domain width
+  Ly: 1.0                    # physical domain height
+
+material:
+  id: 1
+  type: USER
+  nparams: 4
+  params:
+    K_mod: 1.0         # prop(1) — cell area elasticity
+    A0: 1.0            # prop(2) — reference cell area
+    gamma0: 0.3        # prop(3) — cell-cell junction tension
+    Lambda0: 0.0       # prop(4) — isotropic contractile tension
+
+boundary_conditions:
+  preset: tension            # tension | compression | shear | biaxial
+  fixed_edge: left           # left | bottom  (ignored by biaxial preset)
+  magnitude: 0.01            # prescribed displacement magnitude
+
+solver:
+  nlgeom: true
+  nsubst:
+    initial: 10
+    max: 100
+    min: 1
+
+build:
+  ansys_custom_dir: "D:\\ANSYS Inc\\v252\\ansys\\custom\\user\\winx64"
+  compiled_dll: null         # explicit DLL path; null = auto-detect usermatLib.dll
+
+output:
+  results_dir: results/{name}
+  csv: true
+  plots: true
+  deform_scale: 10.0         # multiply displacements by this for deformed_shape.png
+  quantities:
+    - displacement_x
+    - displacement_y
+    - displacement_norm

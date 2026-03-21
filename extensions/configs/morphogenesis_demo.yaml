@@ -1,0 +1,88 @@
+# Morphogenesis Demo Configuration
+#
+# This config drives docs/figures/morphogenesis_demo.py, a standalone
+# end-to-end demonstration that takes (lambda_cc, prolif_rate) as inputs
+# and produces animated GIF visualizations of continuum-scale morphogenesis.
+#
+# No existing configs or scripts are modified by this demo.
+#
+# Quick start:
+#   # Fully synthetic (no data files, no MAPDL required):
+#   python docs/figures/morphogenesis_demo.py --mode demo
+#
+#   # With real Chaste comparison panel:
+#   python docs/figures/morphogenesis_demo.py --mode demo \
+#       --condition 6 \
+#       --data-root "D:/New Downloads/a bunch of data (for chris)/a bunch of data (for chris)"
+#
+#   # Using the RBF surrogate to pick G_inf / tau_G automatically:
+#   python docs/figures/morphogenesis_demo.py --mode demo \
+#       --lambda-cc 0.5 --prolif-rate 1.2
+#
+# Surrogate note:
+#   When growth_surrogate.enabled is true, the G_inf and tau_G values in
+#   material.params are IGNORED and replaced by the RBF surrogate prediction
+#   for the (lambda_cc, prolif_rate) pair specified in growth_surrogate.
+#   Run python -m extensions.growth.g_meta_surrogate --mode fit first.
+
+name: morphogenesis_demo
+
+# ── Simulation / domain parameters ──────────────────────────────────────────
+demo:
+  # Element grid resolution.  12x12 = 144 elements, good cellular appearance.
+  nx: 12
+  ny: 12
+
+  # Physical domain size (Chaste natural units).
+  Lx: 1.0
+  Ly: 1.0
+
+  # Blob mask: elements whose centre is farther than blob_radius (as a
+  # fraction of the half-diagonal) from the domain centre are shown as
+  # inactive (dark, no fill).  Set to 1.0 to include all elements.
+  blob_radius: 1.0
+
+  # Number of synthetic animation frames.
+  n_frames: 40
+
+  # End time for the synthetic evolution (same units as tau_G).
+  t_end: 300.0
+
+  # Random seed for synthetic noise (set null to use system random).
+  seed: 42
+
+
+# ── Growth surrogate ────────────────────────────────────────────────────────
+# When enabled: true, the RBF meta-surrogate is queried for (G_inf, tau_G).
+# Override via CLI: --lambda-cc / --prolif-rate
+growth_surrogate:
+  enabled:     true
+  lambda_cc:   0.7   # adhesion parameter
+  prolif_rate: 1.0   # proliferation rate
+
+
+# ── Material parameters (used when surrogate is disabled) ──────────────────
+# Props 1-7: base Nagai-Honda constitutive law.
+# Props 8-9: Rodriguez growth law  g(t) = 1 + (G_inf-1)*(1-exp(-t/tau_G))
+#   These are overwritten by the surrogate when enabled: true.
+material:
+  params:
+    K_mod:        1.0
+    A0:           1.0
+    gamma0:       0.3
+    Lambda0:      0.0
+    kappa0:       0.0
+    D_r:          0.0
+    lambda_decay: 0.0
+    G_inf:        5.66   # placeholder — overwritten by surrogate
+    tau_G:        101.8  # placeholder — overwritten by surrogate
+
+
+# ── Output options ───────────────────────────────────────────────────────────
+output:
+  out_dir: docs/figures
+  gif_continuum:  morphogenesis_continuum.gif
+  gif_comparison: morphogenesis_comparison.gif
+  fps: 6
+  dpi: 130
+  max_frames: 40   # sub-sample GIF if more frames than this

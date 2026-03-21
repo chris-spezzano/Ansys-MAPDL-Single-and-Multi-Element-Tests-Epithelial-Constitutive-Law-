@@ -1,0 +1,25 @@
+============================================================
+PINN Constitutive Parameter Identification Report
+============================================================
+Date        : 2026-03-15 04:50
+Condition   : all
+
+Fitted parameters
+----------------------------------------
+  K_mod    = 13.002870
+  gamma0   = 2.182928
+  kappa0   = 0.695542
+  Lambda0  = 0.887017
+
+Training convergence
+----------------------------------------
+  Final Adam loss   : N/A
+  Final L-BFGS loss : 1.8056647377306945e-06
+
+Physics interpretation
+----------------------------------------
+  K_mod  → bulk-like area modulus; compare to K_NH = 50 (NH units)
+  gamma0 → shear modulus; compare to Gamma_NH = 1
+  kappa0 → shape-index stiffness (≈ κ₀ in USERMAT)
+  Lambda0→ effective line-tension offset (≈ Λ_cc at continuum scale)
+============================================================

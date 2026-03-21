@@ -1,0 +1,22 @@
+# 4x4_shear_extended.yaml
+# 4×4 shear patch test using the extended USERMAT v2 with kappa0 enabled.
+# Used as the base config for the K_mod × kappa0 sweep (run_sweep_kappa.py).
+
+name: 4x4_shear_extended
+
+mesh:
+  nx: 4
+  ny: 4
+
+material:
+  params:
+    K_mod:   1.0
+    gamma0:  0.5
+    kappa0:  0.02          # perimeter stiffness — explore with sweep
+
+boundary_conditions:
+  preset: shear
+  magnitude: 0.05
+
+output:
+  results_dir: results/{name}

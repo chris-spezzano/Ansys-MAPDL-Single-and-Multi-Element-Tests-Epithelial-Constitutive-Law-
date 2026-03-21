@@ -1,0 +1,14 @@
+# 4x4 patch — 16 PLANE182 elements, simple shear.
+
+name: 4x4_shear
+
+mesh:
+  nx: 4
+  ny: 4
+  Lx: 4.0
+  Ly: 4.0
+
+boundary_conditions:
+  preset: shear
+  fixed_edge: bottom
+  magnitude: 0.01

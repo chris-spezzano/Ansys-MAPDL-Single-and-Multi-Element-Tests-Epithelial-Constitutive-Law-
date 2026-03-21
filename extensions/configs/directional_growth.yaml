@@ -1,0 +1,122 @@
+# Directional growth test — anisotropic Rodriguez G tensor + substrate adhesion
+#
+# Uses extensions/usermat_growth_aniso.F (v4) which adds prop(10) = G_inf_y.
+# With G_inf_x >> 1 and G_inf_y = 1.0:
+#   - Cells try to grow purely in X (uniaxial growth)
+#   - Bottom edge is clamped (substrate adhesion, no-slip)
+#   - Top/left/right edges are free
+#
+# Expected result:
+#   - Tissue expands strongly in +X
+#   - σ_xx peaks near the bottom-left and bottom-right corners
+#   - σ_yy remains small (no Y driving force)
+#   - Cells at the substrate interface are shear-stressed (mixed σ_xx / σ_xy)
+#
+# Compile the aniso DLL first:
+#   python extensions/compile_aniso.py
+#
+# Run this test:
+#   python run_directional_growth_test.py
+
+name: directional_growth
+
+mapdl:
+  port: 50052
+  start_instance: true
+  custom_bin: D:\ANSYS Inc\v252\ansys\bin\winx64\ansys252.exe
+  usermat_dll: null
+  working_dir: null
+  timeout: 60
+  show_gui: false
+  nproc: 1        # single process: keeps RST combined so element stresses are in file.rst
+
+mesh:
+  element_type: PLANE182
+  keyopt_3: 0        # plane stress
+  nx: 8
+  ny: 8
+  Lx: 1.0
+  Ly: 1.0
+
+material:
+  id: 1
+  type: USER
+  # v4 anisotropic growth: nparams=10 activates prop(10)=G_inf_y
+  # nstatev=3: only M_ij state vars (g_x/g_y are recomputed from Time each call
+  # and don't need to be stored).  Using 6 caused a stack-corruption crash during
+  # MAPDL's initial assembly probe, which may pass nStatev < 6.
+  nparams: 10
+  nstatev: 3
+  params:
+    # ── elastic constitutive (props 1–7) ──
+    K_mod:        1.0
+    A0:           1.0
+    gamma0:       0.3
+    Lambda0:      0.0
+    kappa0:       0.0
+    D_r:          0.0
+    lambda_decay: 0.0
+    # ── anisotropic growth (props 8–10) ──
+    G_inf:        3.0    # g_x → 3 as t → ∞  (strong X growth)
+    tau_G:        20.0   # 95% growth reached by t ≈ 60
+    G_inf_y:      2.0    # g_y → 2 as t → ∞  (Y growth creates visible upward expansion)
+
+boundary_conditions:
+  preset: substrate_adhesion
+  magnitude: 0.0            # substrate adhesion: bottom edge clamped, others free
+
+solver:
+  mode: growth
+  nlgeom: true
+  t_final: 100.0
+  nsubst_growth: 200      # finer increments keep growth-per-substep small
+  neqit: 25
+  cnvtol_f: 1.0e-4
+  cnvtol_u: 1.0e-3
+  cnvtol_minref_f: 1.0e-6
+
+  # ── Nonlinear stabilization (STABILIZE,CONST,ENERGY) ──────────────────────
+  # Adds pseudo-viscous nodal forces proportional to K_tangent * Δu during
+  # NR iterations.  Vanishes at convergence → does not bias stresses or
+  # displacements.  Effective for large-stretch growth (G_inf_x=3 generates
+  # ~180% strain by t=tau_G, causing element distortion without stabilization).
+  # Range: 1e-5 (mild) to 1e-3 (aggressive).  Set to 0 to disable.
+  stabilize_factor: 0.0            # STABILIZE energy criterion suppresses growth
+                                   # displacement (locking strain energy grows ~10×
+                                   # with G_inf_x=3 and suppresses NR displacement
+                                   # increments via the energy-proportional damping).
+
+  # ── Substep predictor (PRED,ON) ───────────────────────────────────────────
+  # Projects the last converged displacement increment as the initial guess
+  # for the next substep.  Cuts NR iteration count and keeps elements in the
+  # convergence basin when growth increments are large.
+  predictor: true
+
+  # ── Fictitious load — bulk (recommended) vs. top-edge only (legacy) ───────
+  # fictitious_pressure: top edge only — unbalanced, concentrates reference
+  #   force at one boundary (adequate for weak growth, fragile for G_inf_x>>1)
+  # fictitious_bulk_pressure: balanced inward pressure on ALL four exterior
+  #   faces simultaneously.  Net force = 0 (hydrostatic), so free faces are not
+  #   biased and constrained faces absorb their share through reaction forces.
+  #   Gives every element a non-zero NR reference stress → more stable.
+  fictitious_pressure: 0.0
+  fictitious_bulk_pressure: 0.0     # not needed without STABILIZE
+  nsubst:
+    initial: 200
+    max: 2000
+    min: 5
+
+build:
+  ansys_custom_dir: D:\ANSYS Inc\v252\ansys\custom\user\winx64
+  compiled_dll: null    # point to DLL from compile_aniso.py if needed
+
+output:
+  results_dir: results/directional_growth
+  csv: true
+  plots: false          # custom GIF handled by run_directional_growth_test.py
+  deform_scale: 1.0
+  quantities:
+    - displacement_x
+    - displacement_y
+    - displacement_norm
+  animations: false

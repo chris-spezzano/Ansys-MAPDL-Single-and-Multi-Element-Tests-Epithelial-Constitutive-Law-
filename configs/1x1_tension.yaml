@@ -1,0 +1,29 @@
+# 1x1 patch — single PLANE182 element, uniaxial tension along X.
+# Reproduces run_epithelial_patch_test.py exactly (regression baseline).
+
+name: 1x1_tension
+
+mesh:
+  nx: 1
+  ny: 1
+  Lx: 1.0
+  Ly: 1.0
+
+material:
+  params:
+    K_mod: 1.0
+    A0: 1.0
+    gamma0: 0.3
+    Lambda0: 0.0
+
+boundary_conditions:
+  preset: tension
+  fixed_edge: left
+  magnitude: 0.01
+
+solver:
+  nlgeom: true
+  nsubst:
+    initial: 1
+    max: 1
+    min: 1

@@ -1,0 +1,52 @@
+# PINN training configuration
+# All paths can be absolute or relative to the project root (D:\Projects\MAPDL)
+
+data:
+  # Root of the Chaste output tree (the folder containing
+  # "Cell Adhesion Results/" and "Proliferation Results/")
+  root: "D:/New Downloads/a bunch of data (for chris)/a bunch of data (for chris)"
+
+  # Which sweep to use:  adhesion | proliferation | both | all
+  conditions: all
+
+  # Keep every n-th VTU frame (1 = all frames, 10 = fast debug)
+  stride: 10
+
+  # Path to cache the assembled corpus as CSV (speeds up re-runs)
+  cache_csv: "extensions/pinn/cache/corpus_all.csv"
+
+model:
+  # Input encoder hidden layer width
+  n_hidden: 64
+
+  # Starting guesses for constitutive parameters (MAPDL natural units)
+  init_K:   5.0
+  init_g:   1.0
+  init_k:   0.5
+  init_lam: 0.5
+
+training:
+  # Phase 1: Adam
+  n_epochs_adam: 5000
+  lr_adam: 1.0e-3
+
+  # Phase 2: L-BFGS
+  n_epochs_lbfgs: 500
+
+  # Loss weights
+  w_data:   1.0
+  w_eq_max: 0.1    # equilibrium weight (ramped from 0 to this value)
+  w_thermo: 1.0
+
+  # Log a summary every N Adam epochs
+  log_every: 200
+
+  # Compute device: cpu | cuda | mps
+  device: cpu
+
+output:
+  # Directory for checkpoint, loss curves, and report
+  checkpoint_dir: "extensions/pinn/checkpoints"
+
+  # After training, update this YAML with the fitted params
+  defaults_yaml: "extensions/configs/defaults_extended.yaml"

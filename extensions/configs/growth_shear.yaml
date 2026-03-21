@@ -1,0 +1,119 @@
+# Growth preset — Rodriguez isotropic G(t) via usermat_growth.F
+#
+# This config activates the Phase 2 multiplicative growth decomposition.
+# It is SEPARATE from defaults_extended.yaml — existing stage 1–7 configs
+# and tests are completely unaffected.
+#
+# Key differences from defaults_extended.yaml:
+#   material.nparams : 9  (adds G_inf, tau_G as props 8–9)
+#   material.nstatev : 6  (adds G_11, G_12, G_22 as statevars 4–6)
+#   solver.mode      : growth  (transient stepping through Time)
+#   build.compiled_dll must point to the DLL compiled from usermat_growth.F
+#
+# Growth parameter guide:
+#   G_inf  — asymptotic growth stretch; g(t→∞) = G_inf
+#             Set from g_fitted_params.csv column G_inf for your condition.
+#             Example: G_inf = 1.4 means 40 % area growth at long times.
+#   tau_G  — growth time constant (same units as MAPDL TIME).
+#             Set from g_fitted_params.csv column tau_G.
+#             Example: tau_G = 10.0 means ~95 % of growth occurs by t = 30.
+#
+# Typical workflow (manual):
+#   1.  python -m extensions.growth.extract_g_tensor
+#   2.  python -m extensions.growth.g_meta_surrogate --mode fit
+#   3.  Either: paste G_inf / tau_G from g_meta_params.csv below
+#       Or:     set growth_surrogate.enabled: true and specify lambda_cc / prolif_rate
+#   4.  Compile usermat_growth.F to a DLL; set build.compiled_dll below.
+#   5.  python run_patch_test.py extensions/configs/growth_shear.yaml
+
+name: growth_shear
+
+mapdl:
+  port: 50052
+  start_instance: true
+  custom_bin: D:\ANSYS Inc\v252\ansys\bin\winx64\ansys252.exe
+  usermat_dll: null
+  working_dir: null
+  timeout: 60
+  show_gui: false
+
+mesh:
+  element_type: PLANE182
+  keyopt_3: 0
+  nx: 4
+  ny: 4
+  Lx: 1.0
+  Ly: 1.0
+
+material:
+  id: 1
+  type: USER
+  # nparams MUST be 9 to activate the Rodriguez growth section (prop 8,9)
+  nparams: 9
+  # nstatev MUST be 6 to store G_ij in statevars 4–6 for post-processing
+  nstatev: 6
+  params:
+    # ── Elastic constitutive params (props 1–7, unchanged from v2) ──
+    K_mod:        1.0
+    A0:           1.0
+    gamma0:       0.3
+    Lambda0:      0.0
+    kappa0:       0.0
+    D_r:          0.0
+    lambda_decay: 0.0
+    # ── Growth params (props 8–9, new in v3) ──
+    # Option A — manual: paste values from g_meta_params.csv / g_fitted_params.csv.
+    # Option B — surrogate: set growth_surrogate.enabled: true below and
+    #            leave these as placeholders; they will be overwritten at runtime.
+    G_inf:   1.4     # long-time growth stretch (g → G_inf as t → ∞)
+    tau_G:   10.0    # growth time constant (physical time units)
+
+# ── G meta-surrogate integration ────────────────────────────────────────────
+# When enabled: true, G_inf and tau_G above are IGNORED.  The RBF surrogate
+# in extensions/growth/g_meta_surrogate.py is queried at runtime using the
+# (lambda_cc, prolif_rate) pair specified here, and the returned values are
+# written directly into the MAPDL TBDATA props 8-9.
+#
+# Run once to build the surrogate before using this feature:
+#   python -m extensions.growth.g_meta_surrogate --mode fit
+growth_surrogate:
+  enabled:     false        # set true to use RBF surrogate
+  lambda_cc:   0.7          # adhesion parameter for the target condition
+  prolif_rate: 1.0          # proliferation rate for the target condition
+
+boundary_conditions:
+  preset: shear
+  magnitude: 0.05
+
+solver:
+  mode: growth
+  nlgeom: true
+  # Growth simulation: TIME advances from 0 to t_final in nsubst_growth steps.
+  # Fortran evaluates g(Time) at each integration point per substep.
+  t_final: 50.0
+  nsubst_growth: 50
+  # Adaptive substep bounds (MAPDL bisection)
+  nsubst:
+    initial: 50
+    max: 200
+    min: 5
+
+build:
+  ansys_custom_dir: D:\ANSYS Inc\v252\ansys\custom\user\winx64
+  # Point this at the DLL compiled from extensions/usermat_growth.F.
+  # Leave null to use the DLL already linked in the MAPDL custom binary.
+  compiled_dll: null
+
+output:
+  results_dir: results/{name}
+  csv: true
+  plots: true
+  deform_scale: 10.0
+  quantities:
+    - displacement_x
+    - displacement_y
+    - displacement_norm
+  animations: null
+  animation_qty: displacement_norm
+  animation_step_every: 1
+  animation_fps: 12

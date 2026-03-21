@@ -1,0 +1,43 @@
+# relaxation.yaml — stress-relaxation test.
+#
+# Loading protocol:
+#   Step 1 (TIME 0→1):  Ramp displacement to magnitude (tension).
+#   Step 2 (TIME 1→t_hold): Hold displacement; stress decays as M_ij relaxes.
+#
+# Physics: D_r > 0 activates the cell shape tensor evolution.
+# The junction tension (gamma0/J)*M_ij gradually returns toward (gamma0/J)*I
+# as M_ij relaxes back to identity, lowering the shear components of stress.
+#
+# Expected output:
+#   displacement_x at right edge: constant (prescribed)
+#   sigma_11 at right edge:       decays exponentially with timescale ~1/(2*D_r)
+
+name: relaxation
+
+mesh:
+  nx: 4
+  ny: 4
+
+material:
+  params:
+    K_mod:   1.0
+    gamma0:  0.5
+    D_r:     0.5           # prop(6): rotational diffusivity — relaxation rate
+
+boundary_conditions:
+  preset: relaxation       # identical layout to tension; multi-step via solver
+  magnitude: 0.05
+
+solver:
+  mode: relaxation         # triggers run_relaxation_solution()
+  t_hold: 5.0              # hold step end time (time units = 1/D_r for normalised view)
+  nsubst_hold: 40          # substeps during hold to resolve exponential decay
+  nsubst:
+    initial: 10
+    max: 100
+    min: 1
+
+output:
+  results_dir: results/{name}
+  animation_step_every: 2  # every 2nd substep keeps GIF small while resolving decay
+  animation_fps: 8         # slow playback to see the stress decay clearly

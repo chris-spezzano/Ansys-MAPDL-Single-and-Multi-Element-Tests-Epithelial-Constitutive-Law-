@@ -1,0 +1,13 @@
+# 2x2 patch — 4 PLANE182 elements, uniaxial tension along X.
+
+name: 2x2_tension
+
+mesh:
+  nx: 2
+  ny: 2
+  Lx: 2.0
+  Ly: 2.0
+
+boundary_conditions:
+  preset: tension
+  magnitude: 0.02

@@ -1,0 +1,19 @@
+# 8x8 patch — 64 PLANE182 elements, equibiaxial tension.
+
+name: 8x8_biaxial
+
+mesh:
+  nx: 8
+  ny: 8
+  Lx: 8.0
+  Ly: 8.0
+
+boundary_conditions:
+  preset: biaxial
+  magnitude: 0.01
+
+solver:
+  nsubst:
+    initial: 10
+    max: 100
+    min: 1

@@ -1,0 +1,2 @@
+K_mod,gamma0,A0,Lambda0,shear_ratio,max_disp_x,min_disp_y,deform_ratio,parasitic_y,converged,class
+1.0,1.0,1.0,0.0,0.3333,nan,nan,nan,nan,False,DIVERGED

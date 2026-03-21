@@ -1,0 +1,58 @@
+# Auto-updated by export_params.py on 2026-03-15 11:41
+# Source: PINN fit  condition=all
+# K_mod=17.3849  gamma0=2.7487  kappa0=0.9129  Lambda0=0.6133
+name: unnamed_extended
+mapdl:
+  port: 50052
+  start_instance: true
+  custom_bin: D:\ANSYS Inc\v252\ansys\bin\winx64\ansys252.exe
+  usermat_dll: null
+  working_dir: null
+  timeout: 60
+  show_gui: false
+mesh:
+  element_type: PLANE182
+  keyopt_3: 0
+  nx: 4
+  ny: 4
+  Lx: 1.0
+  Ly: 1.0
+material:
+  id: 1
+  type: USER
+  nparams: 7
+  nstatev: 3
+  params:
+    K_mod: 1.0
+    A0: 1.0
+    gamma0: 0.3
+    Lambda0: 0.0
+    kappa0: 0.0
+    D_r: 0.0
+    lambda_decay: 0.0
+boundary_conditions:
+  preset: shear
+  magnitude: 0.05
+solver:
+  mode: static
+  nlgeom: true
+  nsubst:
+    initial: 10
+    max: 100
+    min: 1
+build:
+  ansys_custom_dir: D:\ANSYS Inc\v252\ansys\custom\user\winx64
+  compiled_dll: null
+output:
+  results_dir: results/{name}
+  csv: true
+  plots: true
+  deform_scale: 10.0
+  quantities:
+  - displacement_x
+  - displacement_y
+  - displacement_norm
+  animations: null
+  animation_qty: displacement_norm
+  animation_step_every: 1
+  animation_fps: 12

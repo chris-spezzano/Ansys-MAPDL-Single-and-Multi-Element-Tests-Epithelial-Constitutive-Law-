@@ -1,0 +1,34 @@
+# 1x1 patch — single PLANE182 element, linear elastic, uniaxial tension.
+# Use this to validate the toolbox infrastructure WITHOUT a compiled USERMAT DLL.
+# Results are analytically predictable: ux_right = magnitude (= 0.01).
+
+name: 1x1_tension_elastic
+
+mesh:
+  nx: 1
+  ny: 1
+  Lx: 1.0
+  Ly: 1.0
+
+material:
+  id: 1
+  type: ELASTIC       # no Fortran DLL required
+  nparams: 2
+  params:
+    E: 1.0            # Young's modulus (same units as geometry)
+    nu: 0.3           # Poisson's ratio
+
+boundary_conditions:
+  preset: tension
+  fixed_edge: left
+  magnitude: 0.01
+
+solver:
+  nlgeom: false       # linear elastic — geometric nonlinearity not needed
+  nsubst:
+    initial: 1
+    max: 1
+    min: 1
+
+output:
+  deform_scale: 50.0  # UX=0.01 on a unit domain is subtle; scale up for visibility

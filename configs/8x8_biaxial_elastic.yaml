@@ -1,0 +1,26 @@
+name: 8x8_biaxial_elastic
+
+mesh:
+  nx: 8
+  ny: 8
+  Lx: 8.0
+  Ly: 8.0
+
+material:
+  id: 1
+  type: ELASTIC
+  nparams: 2
+  params:
+    E: 1.0
+    nu: 0.3
+
+boundary_conditions:
+  preset: biaxial
+  magnitude: 0.01
+
+solver:
+  nlgeom: false
+  nsubst: {initial: 1, max: 1, min: 1}
+
+output:
+  deform_scale: 5.0

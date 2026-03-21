@@ -1,0 +1,58 @@
+# wound_healing.yaml — spatially-graded active contractility.
+#
+# Models the contractile purse-string around a circular wound at the domain
+# origin (0, 0).  Lambda0 is the peak contractility at the wound edge; it
+# decays exponentially as:
+#
+#   Lambda_local(x, y) = Lambda0 * exp(-r / lambda_decay)
+#   where r = sqrt(x^2 + y^2)
+#
+# Integration points near the origin (wound centre) carry the highest
+# contractility; remote integration points are nearly stress-free in the
+# Lambda direction.
+#
+# Mesh note:
+#   Use a finer mesh to resolve the gradient.  8×8 is the minimum; 16×16 or
+#   higher is recommended for quantitative comparisons.
+#
+# Expected output:
+#   Non-uniform displacement_x / displacement_y field (no longer linear).
+#   Compressive hoop stresses near origin; tensile pull-in at domain edge.
+
+name: wound_healing
+
+mesh:
+  nx: 8
+  ny: 8
+  Lx: 2.0                  # wider domain to see spatial decay
+  Ly: 2.0
+
+material:
+  params:
+    K_mod:        1.0
+    A0:           1.0
+    gamma0:       0.3
+    Lambda0:      0.5       # peak contractility at wound edge (r = 0)
+    kappa0:       0.0       # perimeter stiffness disabled for clarity
+    D_r:          0.0       # purely elastic (no relaxation)
+    lambda_decay: 0.4       # prop(7): Gaussian decay length (units = domain units)
+
+boundary_conditions:
+  preset: tension           # standard displacement BCs; Lambda gradient drives deformation
+  magnitude: 0.0            # zero prescribed displacement — pure active-stress loading
+
+solver:
+  mode: static
+  nlgeom: true
+  nsubst:
+    initial: 20
+    max: 200
+    min: 2
+
+output:
+  results_dir: results/{name}
+  deform_scale: 5.0         # active stresses produce smaller displacements; increase scale
+  animations: true          # animate NLGEOM load increments (ramp of Lambda_local 0→full)
+  animation_qty: displacement_norm
+  animation_step_every: 1   # all substeps — only ~20 increments so GIF stays small
+  animation_fps: 6          # slow enough to see the free boundary curving inward

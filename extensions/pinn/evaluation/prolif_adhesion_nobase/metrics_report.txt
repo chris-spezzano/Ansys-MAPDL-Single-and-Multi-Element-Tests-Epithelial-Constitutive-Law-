@@ -1,0 +1,39 @@
+========================================================================
+PINN Accuracy Report
+========================================================================
+
+Fitted constitutive parameters
+----------------------------------------
+  K_mod        = 6.797781
+  gamma0       = 1.944827
+  kappa0       = 0.937677
+  Lambda0      = 0.656549
+
+Regression accuracy (lower RMSE / higher R² = better)
+Metric          Train σxx  Train σyy  Train σxy    Val σxx    Val σyy    Val σxy
+------------------------------------------------------------------------
+R²                 1.0000     1.0000     1.0000     0.2641    -0.0685     0.7345
+RMSE               0.0066     0.0050     0.0002     6.5729     6.5457     0.2846
+MAPE %             0.0116     0.0089     0.0581    10.7462    11.0582   187.1979
+MaxErr             0.0269     0.0189     0.0006    27.5020    26.4078     0.9530
+
+  Overall R² (train): 1.0000
+  Overall R² (val):   0.3100
+
+Physical verification tests
+----------------------------------------
+  [PASS]  T1 Isotropic tissue (J=1)
+         sxx=0.6565  syy=0.6565  sxy=0.000000
+  [PASS]  T2 Compression (J=0.8 < 1)
+         sxx(J=1)=0.6565  sxx(J=0.8)=-2.0626
+  [PASS]  T3 Expansion (J=1.2 > 1)
+         sxx(J=1)=0.6565  sxx(J=1.2)=3.3757
+  [PASS]  T4 x-elongated cells (M_11=0.7 > M_22=0.3)
+         sxx=2.3999  syy=-1.0868  diff=3.4868
+  [PASS]  T5 Tilted elongation (M_12=0.15)
+         sxy=1.307548  (expect non-zero)
+  [PASS]  T6 Linear volumetric response
+         stress increment ratio = 2.0000  (expect 2.0)
+  [PASS]  T7 M_11 <-> M_22 symmetry
+         s7a=(xx=2.3999, yy=-1.0868)  s7b=(xx=-1.0868, yy=2.3999)
+========================================================================

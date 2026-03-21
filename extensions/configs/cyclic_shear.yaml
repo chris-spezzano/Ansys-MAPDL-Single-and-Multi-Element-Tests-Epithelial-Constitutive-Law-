@@ -1,0 +1,48 @@
+# cyclic_shear.yaml — sinusoidal shear loading test.
+#
+# A TIME-indexed APDL TABLE is applied as UX on the top edge so that
+#   UX(t) = magnitude * sin(2 * pi * frequency * t)
+# UY=0 on the top edge (pure simple shear kinematics, no Poynting drift).
+# Bottom edge is fully clamped.
+#
+# Use D_r > 0 to observe hysteresis (energy dissipated per cycle increases
+# with D_r).  For D_r = 0 the model is purely elastic and hysteresis is zero.
+#
+# Solver mode 'cyclic' sets TIME end = n_cycles/frequency and uses
+# nsubst_cycle * n_cycles substeps so each cycle is well-resolved.
+#
+# Expected output:
+#   displacement_x at top edge:  sinusoidal
+#   Lissajous plot (force vs displacement): ellipse when D_r > 0, line when D_r = 0
+
+name: cyclic_shear
+
+mesh:
+  nx: 4
+  ny: 4
+
+material:
+  params:
+    K_mod:   1.0
+    gamma0:  0.5
+    D_r:     1.0           # rotational diffusivity: 0 = elastic, >0 = dissipative
+
+boundary_conditions:
+  preset: cyclic_shear
+  magnitude: 0.05          # shear amplitude
+  frequency: 1.0           # cycles per unit time
+  n_cycles: 3              # run 3 full cycles
+  n_points: 60             # table points per cycle (≥20 recommended)
+
+solver:
+  mode: cyclic
+  frequency: 1.0           # must match boundary_conditions.frequency
+  n_cycles: 3              # must match boundary_conditions.n_cycles
+  nsubst_cycle: 60         # substeps per cycle (should match n_points)
+  nlgeom: true
+
+output:
+  results_dir: results/{name}
+  animation_qty: displacement_x   # UX shows the sinusoidal oscillation most clearly
+  animation_step_every: 1         # keep all points for smooth cycling
+  animation_fps: 15               # faster playback matches oscillation frequency
