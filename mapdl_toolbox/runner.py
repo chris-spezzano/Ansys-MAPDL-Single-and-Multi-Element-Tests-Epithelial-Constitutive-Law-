@@ -141,7 +141,7 @@ def _connect(mapdl_cfg: dict):
             f"Could not connect to MAPDL on port {mapdl_cfg.get('port', 'N/A')}. "
             "Make sure MAPDL is running before calling this script.\n"
             "  Or set start_instance: true in your YAML to let PyMAPDL launch it.\n"
-            f'  Verified binary: "D:\\ANSYS Inc\\v252\\ansys\\bin\\winx64\\ansys252.exe"\n'
+            f'  Verified binary: "C:Program Files\\ANSYS Inc\\v252\\ansys\\bin\\winx64\\ansys252.exe"\n'
             f"Original error: {exc}"
         ) from exc
 

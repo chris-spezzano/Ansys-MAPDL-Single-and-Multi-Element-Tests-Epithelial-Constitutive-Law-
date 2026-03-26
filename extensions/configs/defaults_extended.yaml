@@ -5,7 +5,7 @@ name: unnamed_extended
 mapdl:
   port: 50052
   start_instance: true
-  custom_bin: D:\ANSYS Inc\v252\ansys\bin\winx64\ansys252.exe
+  custom_bin: C:\Program Files\ANSYS Inc\v252\ansys\bin\winx64\ansys252.exe
   usermat_dll: null
   working_dir: null
   timeout: 60
@@ -41,7 +41,7 @@ solver:
     max: 100
     min: 1
 build:
-  ansys_custom_dir: D:\ANSYS Inc\v252\ansys\custom\user\winx64
+  ansys_custom_dir: C:\Program Files\ANSYS Inc\v252\ansys\custom\user\winx64
   compiled_dll: null
 output:
   results_dir: results/{name}

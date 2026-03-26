@@ -6,7 +6,7 @@ name: unnamed_test
 mapdl:
   port: 50052
   start_instance: true       # true = PyMAPDL launches MAPDL automatically
-  custom_bin: "D:\\ANSYS Inc\\v252\\ansys\\bin\\winx64\\ansys252.exe"  # verified path
+  custom_bin: "C:\\Program Files\\ANSYS Inc\\v252\\ansys\\bin\\winx64\\ansys252.exe"  # verified path
   usermat_dll: null          # path to USERMAT DLL; sets ANSYS_EM_USER env var
   working_dir: null          # MAPDL working directory (null = system temp)
   timeout: 60                # seconds to wait for MAPDL to start
@@ -43,7 +43,7 @@ solver:
     min: 1
 
 build:
-  ansys_custom_dir: "D:\\ANSYS Inc\\v252\\ansys\\custom\\user\\winx64"
+  ansys_custom_dir: "C:\\Program Files\\ANSYS Inc\\v252\\ansys\\custom\\user\\winx64"
   compiled_dll: null         # explicit DLL path; null = auto-detect usermatLib.dll
 
 output:
